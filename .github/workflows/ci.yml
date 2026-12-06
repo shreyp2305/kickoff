@@ -1,0 +1,32 @@
+# Checks the release kit on every push: its tests, shellcheck, and that the workflow templates are valid YAML.
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint the shell scripts
+        run: shellcheck --severity=warning kit/tools/release/*.sh scripts/*.sh
+      - name: Test the release scripts
+        run: kit/tools/release/test.sh
+      - name: Workflow templates are valid YAML
+        run: |
+          for f in kit/.github/workflows/*.yml .github/workflows/*.yml; do
+            python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$f" && echo "ok: $f"
+          done

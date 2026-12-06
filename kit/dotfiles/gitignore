@@ -1,0 +1,34 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+*.iml
+.vscode/
+.fleet/
+
+# Logs (may contain local details: never commit, D-005)
+*.log
+logs/
+
+# Build output (release.yml collects files to publish in out/)
+out/
+build/
+dist/
+
+# Secrets and signing material (D-005)
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Per-user tool settings
+.claude/settings.local.json
+
+# Stack-specific entries (added in M0)

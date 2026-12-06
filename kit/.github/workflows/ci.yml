@@ -1,0 +1,61 @@
+# Tests on every push and the PR-title check on every PR (D-002, D-004; docs/ci-guide.md).
+# Green checks before a merge are a convention where GitHub can't enforce them (Free private repos, D-001).
+#
+# Lines marked "STACK:" are filled in for the project's stack when the release kit is installed (M0).
+name: ci
+
+on:
+  push:
+    branches: ["**"] # branches only; tag pushes go to release.yml
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+# Explicit bash: GitHub's default for steps without a shell is `bash -e` without pipefail, which would hide a failure
+# on the left of a pipe (e.g. `version.sh plan | tee`). With `shell: bash` it's `bash --noprofile --norc -eo pipefail`.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # STACK: set up the toolchain, with caching (e.g. actions/setup-node with `cache: npm`;
+      # actions/setup-java + gradle/actions/setup-gradle; actions/setup-python + astral-sh/setup-uv).
+      - name: Build and test
+        # STACK: the project's one "check everything" command, the same one used locally
+        # (e.g. `npm ci && npm run check`, `./gradlew check`, `uv run pytest`, `cargo test`).
+        run: |
+          echo "::error::ci.yml: the build-and-test step isn't filled in yet (docs/ci-guide.md)"
+          exit 1
+      - name: Lint the shell scripts
+        run: shellcheck --severity=warning tools/*/*.sh # preinstalled on ubuntu-latest
+      - name: Test the release scripts
+        run: tools/release/test.sh
+
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all tags and origin/main, for the version numbers
+          persist-credentials: false
+      - name: Check the PR title and show what merging releases
+        env: # through env, never ${{ }} inside run: PR text is untrusted input
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: tools/release/version.sh check-pr
