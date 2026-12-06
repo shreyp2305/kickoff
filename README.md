@@ -1,6 +1,6 @@
 # kickoff
 
-A Claude Code skill that starts new software projects the same way every time: a design interview with a go/no-go reality check, a docs system that hands work from one session to the next, and a release kit (Conventional Commits, squash merges, `vX.Y.Z` versions picked by CI, GitHub Actions CI and release workflows). Extracted from the Home TV project, where this setup was built and tested.
+A Claude Code skill that starts new software projects the same way every time: a design interview with a go/no-go reality check, a docs system that hands work from one session to the next, and a release kit (Conventional Commits, squash merges, `vX.Y.Z` versions picked by CI, GitHub Actions CI and release workflows).
 
 ## Use
 - **New project:** in Claude Code, run `/kickoff <one-line idea>` (or just describe a new project). Interview → reality check → milestone plan → docs → first local commit. Nothing is pushed.
