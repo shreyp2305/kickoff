@@ -15,8 +15,9 @@ Standing preferences for every new project. Detect what can be detected (GitHub 
 - Windows 11 Home has no Windows Sandbox.
 
 ## GitHub
-- Personal account, Free plan. New code repos are **private** by default.
-- On Free private repos there is no branch protection and no required checks, so those are conventions (D-001), and Actions minutes and artifact storage are limited (reference.md template, §1).
+- Personal account, Free plan. New code repos are **public**: everything committed, plus issues, Actions logs, and releases, is visible to anyone from the first push.
+- Public repos on Free get free standard Actions runners and can enforce rules on `main` with a ruleset (D-001), so the kit does.
+- No default license: the kickoff asks for each project.
 
 ## Git and releases
 - One branch per milestone, squash merges, Conventional Commits, CI picks the versions (D-001–D-003 in the templates).

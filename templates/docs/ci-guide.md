@@ -1,6 +1,6 @@
 # Versions and `tools/release/version.sh`
 
-How version numbers and tags are chosen, and what to expect from each action: merging a PR, pushing a tag, or pressing *Run workflow*. The rules come from **D-002**. The files are `tools/release/version.sh`, `.github/workflows/ci.yml` (tests and the PR check), and `.github/workflows/release.yml` (plan → package → publish; architecture, "Build, release, and updates").
+How version numbers and tags are chosen, and what to expect from each action: merging a PR, pushing a tag, or pressing *Run workflow*. The rules come from **D-002**. The files are `tools/release/version.sh`, `.github/workflows/ci.yml` (tests), `.github/workflows/pr.yml` (the PR check), and `.github/workflows/release.yml` (plan → package → publish; architecture, "Build, release, and updates").
 
 **Keep this in sync:** whenever one of those files changes, update this guide in the same change.
 
@@ -13,7 +13,7 @@ How version numbers and tags are chosen, and what to expect from each action: me
 | Tag on… | Builds | On GitHub | {{Also}} | Tag created by |
 |---|---|---|---|---|
 | a milestone-branch commit | **{{App name}} Dev** | pre-release | {{e.g. preview deploy / nothing else}} | by hand (tag push), or CI (button `kind=dev`) |
-| a `main` commit | **{{App name}}** | release | {{e.g. production deploy / registry publish / version file}} | CI, when a PR merges. Never by hand. |
+| a `main` commit | **{{App name}}** | release | {{e.g. production deploy / registry publish}} | CI, when a PR merges. Never by hand. |
 
 - {{How dev and release builds relate for users, e.g. "The two apps install side by side and never upgrade each other."}}
 - **Patch numbers are one shared series.** Dev builds and releases both take the next free patch in `X.Y`.
@@ -48,8 +48,8 @@ Run `git fetch origin --tags` first. The examples assume dev tags `v0.0.1`, `v0.
   - **On a PR (strict):** a bad title, an unknown type, `Release: Major`, `Release: major please`, or two different `Release:` lines make the check fail.
   - **On commits already in `main` (lenient):** the same problems only produce a warning, and the commit counts as `none`. That way one bad merge can't block every later release.
 
-## 5. `check-pr` (`ci.yml`, on every PR event)
-1. Strictly parses the PR title and description. If they're invalid, the check goes red.
+## 5. `check-pr` (`pr.yml`, on every PR event)
+1. Strictly parses the PR title and description. If they're invalid, the check goes red, and the ruleset on `main` blocks the merge (D-001).
 2. bump = the stronger of (this PR's bump, `pending-bump`).
 3. Prints "Merging this releases **vX.Y.Z** (bump: …)" or "Merging this releases nothing", plus a note if `main` already has unreleased changes.
 
@@ -81,7 +81,7 @@ Starting from dev tags `v0.0.1`, `v0.0.2` on the M0 branch and no release:
 | Action | Expect |
 |---|---|
 | Open PR **`feat(m0): foundations`** | PR check ✅ "Merging this releases **v0.1.0** (bump: minor)" |
-| PR titled `M0 foundations` | PR check ❌ "title isn't Conventional Commits". Merging anyway would release nothing (lenient on `main`). |
+| PR titled `M0 foundations` | PR check ❌ "title isn't Conventional Commits". The merge button stays blocked until the title is fixed. |
 | PR description has `Release: Major` | PR check ❌ "invalid 'Release: Major'" |
 | **Merge** `feat(m0): foundations` | plan → `release 0.1.0` → build → tag **v0.1.0** on `main` + GitHub release {{+ what else publish does}} |
 | Merge `docs: …` | plan → `none`; package and publish are skipped; the run is green |
@@ -97,6 +97,7 @@ Starting from dev tags `v0.0.1`, `v0.0.2` on the M0 branch and no release:
 | Merge with a `Release: major` line | **v1.0.0** (from 0.x) |
 
 ## 8. Safety rails
+- **Required checks:** the ruleset on `main` blocks a merge until `check` (tests) and `pr-title` pass, and refuses direct pushes (D-001).
 - **One release run at a time** (`concurrency`), because the numbers are a single series.
 - **No tag until the end:** the tag is created only after the tests and the build succeeded, so a failed run leaves no tag behind.
 - **Never backwards:** an old dev tag can't be re-published once a newer one exists.

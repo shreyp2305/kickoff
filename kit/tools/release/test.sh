@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Tests for version.sh and update-manifest.sh. Builds throwaway git repos and replays the D-002 example timeline.
+# Tests for version.sh. Builds throwaway git repos and replays the D-002 example timeline.
 # Run: tools/release/test.sh   (CI runs it in ci.yml)
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERSION_SH="$here/version.sh"
-UPDATE_MANIFEST_SH="$here/update-manifest.sh"
 
 failures=0
 passes=0
@@ -85,7 +84,7 @@ expect_eq "dispatch dev on m0" "dev 0.0.1 false true" "$(plan_summary workflow_d
 git tag v0.0.1 "$b1"
 expect_eq "dev tag v0.0.1 valid" "dev 0.0.1 true true" "$(plan_summary push refs/tags/v0.0.1 "$b1")"
 expect_eq "re-dispatch on the tagged commit reuses v0.0.1" "dev 0.0.1 true true" "$(plan_summary workflow_dispatch refs/heads/m0-foundations "$b1" dev)"
-b2="$(commit 'feat: version file')"
+b2="$(commit 'feat: settings screen')"
 expect_eq "next dev after v0.0.1" 0.0.2 "$(v next-dev)"
 git tag v0.0.2 "$b2"
 expect_eq "dev tag v0.0.2 valid" "dev 0.0.2 true true" "$(plan_summary push refs/tags/v0.0.2 "$b2")"
@@ -107,7 +106,7 @@ expect_fail "PR check: bad title" env -u GITHUB_ACTIONS MAIN_REF=main PR_TITLE='
 
 # Squash merge: one new commit on main (branch commits never land there)
 git checkout -q main
-m_m0="$(commit $'feat(m0): foundations (#1)\n\nRepo, skeleton, CI, installer, version file.')"
+m_m0="$(commit $'feat(m0): foundations (#1)\n\nRepo, skeleton, CI, release pipeline.')"
 expect_eq "merge feat(m0): plan" "release 0.1.0 false true" "$(plan_summary push refs/heads/main "$m_m0")"
 git tag v0.1.0 "$m_m0"
 expect_eq "re-run after tagging reuses v0.1.0" "release 0.1.0 true true" "$(plan_summary push refs/heads/main "$m_m0")"
@@ -127,7 +126,7 @@ done
 
 # Hotfix on main while M1 is at v0.1.3 → v0.1.4, and M1 continues at v0.1.5
 git checkout -q main
-m_fix="$(commit 'fix: crash when the version file is empty (#2)')"
+m_fix="$(commit 'fix: crash when the settings file is empty (#2)')"
 expect_eq "hotfix takes the next free patch" "release 0.1.4 false true" "$(plan_summary push refs/heads/main "$m_fix")"
 git tag v0.1.4 "$m_fix"
 expect_eq "M1 continues after the hotfix" 0.1.5 "$(v next-dev)"
@@ -177,31 +176,6 @@ expect_fail "a malformed VERSION_MAX is an error" env VERSION_MAX=255.255 MAIN_R
 # Unknown events
 expect_fail "pull_request event has no plan" plan pull_request refs/pull/1/merge "$m_minor"
 expect_fail "dispatch without kind" plan workflow_dispatch refs/heads/main "$m_minor"
-
-# ---------------------------------------------------------------------------------------------------------------
-# update-manifest.sh (only in projects with a public version file for an update prompt)
-# ---------------------------------------------------------------------------------------------------------------
-if [[ -x "$UPDATE_MANIFEST_SH" ]]; then
-mf="$work/manifest.json"
-u() { "$UPDATE_MANIFEST_SH" "$mf" "$1" "$2" "https://example.invalid/releases/tag/v$2" "${3:-2026-12-05T00:00:00Z}"; }
-expect_eq "creates the file" updated "$(u dev 0.0.1)"
-expect_eq "schema 1" 1 "$(jq .schema "$mf")"
-expect_eq "dev entry" 0.0.1 "$(jq -r .channels.dev.version "$mf")"
-expect_eq "newer dev" updated "$(u dev 0.0.2)"
-expect_eq "same version is a no-op" unchanged "$(u dev 0.0.2 2027-01-01T00:00:00Z)"
-expect_eq "published kept on no-op" 2026-12-05T00:00:00Z "$(jq -r .channels.dev.published "$mf")"
-expect_eq "older never overwrites" unchanged "$(u dev 0.0.1)"
-expect_eq "numeric, not text, comparison" updated "$(u dev 0.0.10)"
-expect_eq "release entry" updated "$(u release 0.1.0)"
-expect_eq "dev untouched by release" 0.0.10 "$(jq -r .channels.dev.version "$mf")"
-jq '.channels.release.notes = "kept" | .future = true' "$mf" >"$mf.tmp" && mv "$mf.tmp" "$mf"
-u release 0.1.1 >/dev/null
-expect_eq "unknown fields kept (entry)" kept "$(jq -r .channels.release.notes "$mf")"
-expect_eq "unknown fields kept (top level)" true "$(jq -r .future "$mf")"
-expect_fail "bad channel" u beta 0.2.0
-expect_fail "bad version" u dev 0.2
-expect_fail "http url" "$UPDATE_MANIFEST_SH" "$mf" dev 0.3.0 http://example.invalid 2026-12-05T00:00:00Z
-fi
 
 echo "tools/release tests: $passes passed, $failures failed"
 ((failures == 0))

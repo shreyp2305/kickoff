@@ -20,7 +20,7 @@ Hosts (check current free tiers and limits in M0):
 |---|---|---|
 | Cloudflare Pages / Workers | static sites, SPAs, small APIs (Workers) | deploy from Actions with Wrangler and an API-token secret; a branch name gives a preview URL |
 | Vercel / Netlify | framework sites (Next.js, …) | their Git integration deploys every push by itself. To keep CI in charge of releases, turn that off and deploy with their CLI and a token. |
-| GitHub Pages | static sites | free for public repos; private repos likely need a paid plan (reference.md). One site per repo, no previews. |
+| GitHub Pages | static sites | free for public repos. One site per repo, no previews, so dev builds stay downloads. |
 | Fly.io / Render / Railway | apps with a server or a database | check what's free today; databases usually cost |
 
 Slots:
@@ -47,8 +47,8 @@ Slots and specifics:
 - **Identity:** dev and release get different names, app IDs / bundle identifiers, data folders, and (MSI) **upgrade codes**. Generate both upgrade codes once, record them in a decision, and never change them: a changed code installs a second copy instead of upgrading.
 - **MSI versions** must be numeric, at most 255.255.65535: set the default `VERSION_MAX` in `version.sh` to `255.255.65535`. This is also why the kit's versions have no suffixes.
 - **Per-user install** where the installer allows it: no admin prompt, so updates need no elevation.
-- **Self-test:** a `--self-test` flag that starts the packaged app without a window, does one real thing (e.g. an HTTPS request to the version file), writes a report file, and exits. Windows GUI launchers may not pass console output or exit codes back, so the workflow reads the report file.
-- **Updates from a private repo:** installed apps can't see private releases without a token, and a token inside an installer can be extracted. The proven pattern: a tiny **public** repo holding only `manifest.json` (version, date, and release URL per channel), written by CI through a **deploy key** that can write to that one repo, using `tools/release/update-manifest.sh` (never moves an entry backwards, keeps unknown fields). The app shows "New version available" and opens the release page; it only opens URLs under the project's own releases page. A public code repo can use GitHub's latest-release API instead.
+- **Self-test:** a `--self-test` flag that starts the packaged app without a window, does one real thing (e.g. an HTTPS request to GitHub's releases API), writes a report file, and exits. Windows GUI launchers may not pass console output or exit codes back, so the workflow reads the report file.
+- **Update prompt:** releases are public, so the app asks GitHub directly: release builds read `GET /repos/<owner>/<repo>/releases/latest` (which skips pre-releases), dev builds read `GET …/releases` and take the newest pre-release. No token, no extra repo. Check at startup at most (unauthenticated calls are limited per IP address; reference.md), compare versions numerically, and show "New version available" with a button that opens the release page. Only open URLs under the project's own releases page.
 - **Unsigned builds:** Windows SmartScreen asks once ("More info → Run anyway"); Smart App Control blocks unsigned apps outright, so it must be off on PCs that run them. macOS Gatekeeper needs right-click → Open, or notarization (paid Apple developer account). Code signing goes to the backlog until other people install the app.
 - **Developing in WSL for Windows** (profile: no dev tools on Windows): two loops. Everyday work runs the Linux build through WSLg. Windows-specific checks use a portable Windows copy assembled in WSL (app files plus a Windows runtime downloaded with a pinned checksum), copied to `%LOCALAPPDATA%\<App>-DevRun\` and started through WSL interop: about 10 seconds per try, nothing installed. The CI installer stays the acceptance test.
 
@@ -68,4 +68,4 @@ Specifics:
 - **Self-test:** install the artifact into a clean environment (a fresh venv; `npm install ./out/*.tgz` in a temp folder; the binary on a clean runner), then run `--version` and one real command.
 - **Trusted publishing (OIDC)** needs `id-token: write` on the publish job and a one-time setup on the registry's website. Prefer it to long-lived tokens.
 - **Multi-OS binaries:** the package job becomes a matrix; each leg uploads its own artifact name (`build-${{ matrix.os }}`), and publish downloads them all (`pattern: build-*`, `merge-multiple: true`). The checksum step then runs in publish, over the merged `out/`.
-- **Libraries:** before 1.0, breaking changes go out as minor bumps (the kit's default: `feat` → minor; major only through `Release: major`). Say so in the README once the library is public.
+- **Libraries:** before 1.0, breaking changes go out as minor bumps (the kit's default: `feat` → minor; major only through `Release: major`). Say so in the README.

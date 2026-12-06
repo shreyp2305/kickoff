@@ -26,7 +26,7 @@ Short entries. Dates in later entries: "**Accepted** (2026-12-05)". -->
   - The PR title becomes that commit's message, so it follows Conventional Commits, e.g. `feat(m1): {{…}} (#N)`. It decides the release (D-002).
   - After the merge, the milestone branch is deleted (a squashed branch can't be reused), and the next milestone branches from the updated `main`. Dev tags on deleted branch commits still work, because the tags keep those commits reachable.
 - **Enforced by repo settings** (setup.md §3): only squash merges; the squash commit's title is the PR title and its message the PR description; branches deleted after a merge.
-- **A convention where GitHub can't enforce it:** a Free private repo has no branch protection or required checks (reference.md, GitHub), so "CI green before merge" and "no direct pushes to `main`" are habits. A PR with a red check isn't merged, and `release.yml` re-runs the tests before it publishes anything.
+- **Enforced by a ruleset on `main`** (setup.md §3): changes only through pull requests; the status checks `check` (tests, `ci.yml`) and `pr-title` (`pr.yml`) must pass before a merge; no force pushes, no deletion. The ruleset applies to admins too. `release.yml` still re-runs the tests before it publishes, because dev builds from a tag push or the *Run workflow* button never pass through a PR.
 - **Why:** one readable commit per milestone on `main`, releases decided by the PR title, and a history that still makes sense later.
 
 ### D-002: Versioning and release automation. **Accepted**
@@ -66,14 +66,16 @@ Short entries. Dates in later entries: "**Accepted** (2026-12-05)". -->
 - **Why:** commits are local and easy to undo (amend, reset) until they're pushed, so treating each one as a checkpoint only slows the work down. The push is the review point.
 - **Still never:** commits straight to `main` (apart from the repo's very first commit), or rewriting history that is already pushed.
 
-### D-004: CI cost control. **Accepted**
-- A cheap **Linux** job runs the tests on **every push (any branch) and every pull request**. Linux minutes cost the least and catch breakage early.
-- Builds on more expensive runners (Windows, macOS) run only for dev builds, merges into `main`, and manual runs.
-- Workflow artifacts are kept 1–3 days, because artifact storage is small on the Free plan (reference.md, GitHub). Release files live in GitHub Releases, which is separate.
+### D-004: CI runs: fast checks always, builds on demand. **Accepted**
+- A **Linux** job runs the tests on **every push (any branch) and every pull request**. It's the fastest runner and catches breakage early.
+- Packaging (often on slower Windows or macOS runners) runs only for dev builds, merges into `main`, and manual runs.
+- Standard runners cost nothing on a public repo (reference.md, GitHub). If the repo ever goes private, Actions minutes become limited and this split also keeps costs down.
+- Workflow artifacts are kept 1–3 days: they're temporary by design, and release files live in GitHub Releases.
 
 ### D-005: Repo hygiene and privacy. **Accepted**
-- Assume the repo may become public. Never commit secrets, tokens, keys, `.env` files, logs, or anything personal or identifying: {{project examples: names, emails, addresses, IPs, device IDs and serials, account IDs}}. Recorded responses from real services or devices are **sanitized** before commit.
+- **The repo is public:** code, history, issues, pull requests, Actions logs, and releases are visible to anyone, and pushed history is effectively permanent. Never commit secrets, tokens, keys, `.env` files, logs, or anything personal or identifying: {{project examples: names, emails, addresses, IPs, device IDs and serials, account IDs}}. Recorded responses from real services or devices are **sanitized** before commit.
+- **Untrusted input in CI:** PR titles, descriptions, and code from forks are untrusted. PR workflows use the `pull_request` event (read-only token, no secrets for forks), never `pull_request_target`; PR text reaches scripts only through `env:`. Secrets are used only by `release.yml`, which runs on pushes to `main`, tags, and manual runs.
 - Build-time config holds non-sensitive values only, because anything inside a build can be extracted (architecture, "Configuration").
 - No telemetry or analytics unless a decision adds them. Outbound requests use a generic User-Agent `{{AppId}}/<version>` and never carry personal information.
 
-<!-- kickoff: Project decisions from here, starting at D-006: platforms and their order, the stack (with rejected alternatives), data sources and their limits, the scope accepted at the reality check (the gap), distribution and updates, and everything else the interview settled. -->
+<!-- kickoff: Project decisions from here, starting at D-006: the license (and any dependency licenses that constrain it), platforms and their order, the stack (with rejected alternatives), data sources and their limits, the scope accepted at the reality check (the gap), distribution and updates, and everything else the interview settled. -->

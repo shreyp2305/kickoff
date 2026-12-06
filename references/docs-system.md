@@ -11,7 +11,7 @@ Six documents plus CLAUDE.md. Each has one job. Together they let a fresh sessio
 | `docs/decisions.md` | Why: numbered decisions with status, reason, and rejected alternatives | A decision is made or changed |
 | `docs/reference.md` | Facts about outside systems (APIs, devices, platforms, vendors, GitHub), each with a status and a date, plus sources | A fact is found, confirmed, or disproved |
 | `docs/setup.md` | Environment snapshot, one-time setup, GitHub setup, development loops and commands, secrets table, checklists | The environment or commands change |
-| `docs/ci-guide.md` | How versions and tags are chosen and what each action does (merge, tag push, *Run workflow*) | `ci.yml`, `release.yml`, or `version.sh` change |
+| `docs/ci-guide.md` | How versions and tags are chosen and what each action does (merge, tag push, *Run workflow*) | `ci.yml`, `pr.yml`, `release.yml`, or `version.sh` change |
 
 Say each thing once, in its home, and link to it from elsewhere: "(D-012)", "architecture §7", "reference §2". Refer by name to sections whose number may shift: architecture, section "Configuration".
 
@@ -38,7 +38,7 @@ Conclusions drawn from facts are labeled "inference", with what they follow from
 - **Reasons over rules.** Every decision has a Why. Rules in CLAUDE.md point at their decision.
 - Short sentences. Bold the fact a reader must not miss. Tables for lists of facts. Plain words over jargon; define unavoidable terms in the glossary.
 - Prices, limits, and versions carry a date and a status.
-- **Nothing secret or identifying** (D-005): no IPs, device IDs, serials, tokens, addresses, real names, or emails in docs, fixtures, or examples. Use placeholders (`<ip>`, `WAAA`).
+- **Nothing secret or identifying** (D-005): no IPs, device IDs, serials, tokens, addresses, real names, or emails in docs, fixtures, or examples. Use placeholders (`<ip>`, `<device-id>`, `<name>`).
 
 ## ▶ Now
 The handoff between sessions. A fresh session reads it first and must be able to act without any other memory. It always has:

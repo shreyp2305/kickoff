@@ -15,22 +15,23 @@ Last research pass: **{{date}}**.
 
 ## 1. GitHub
 
-Carried over from earlier projects with the date each was checked; re-check the old ones when they matter.
+Each fact shows the date it was checked; re-check old ones when they matter.
 
 | Fact | Status |
 |---|---|
-| Free plan, private repos: included Actions compute is a **dollar amount, $12/month** (≈ 2,000 Linux 2-core minutes, ≈ 1,200 Windows 2-core minutes), **500 MB artifact storage** (shared with Packages), **10 GB Actions cache per repo**. Public repos: standard runners free. | official, checked 2026-12-05 (docs.github.com billing: "GitHub Actions", "Actions runner pricing") |
-| Per-minute rates: **Linux 2-core $0.006**, **Windows 2-core $0.010**. Each job is rounded **up** to a whole minute. | official, checked 2026-12-05 |
-| Branch protection **and** rulesets on a **private** repo need a paid plan: the API returns 403 "Upgrade to GitHub Pro or make this repository public to enable this feature." On Free, required checks and "no direct pushes to main" are conventions only. | observed 2026-12-05 (`gh api …/branches/main/protection`, `…/rulesets`) |
-| **Merge-method settings work on a Free private repo**: squash only (`allow_merge_commit=false`, `allow_rebase_merge=false`), `squash_merge_commit_title=PR_TITLE`, `squash_merge_commit_message=PR_BODY`, `delete_branch_on_merge=true`, set with `gh api -X PATCH repos/<owner>/<repo>`. | observed 2026-12-05 (read back through the API) |
+| **Public repos: standard GitHub-hosted runners are free** (no minute limit). Private repos on Free get a monthly allowance instead (checked 2026-12-05: $12 of compute, ≈ 2,000 Linux minutes, 500 MB artifact storage). | official, checked 2026-12-05 (docs.github.com billing: "GitHub Actions", "Actions runner pricing") |
+| **Branch protection and rulesets are available on Free for public repos.** On a private Free repo the API refuses with 403 "Upgrade to GitHub Pro or make this repository public to enable this feature." | inference from that message, observed 2026-12-05 on a private repo. Verify in M0 by applying the ruleset (setup.md §3). |
+| Ruleset API: `POST /repos/{owner}/{repo}/rulesets` with rules `deletion`, `non_fast_forward`, `pull_request`, `required_status_checks`; `~DEFAULT_BRANCH` targets the default branch; `GET /repos/{owner}/{repo}/rules/branches/main` lists the rules in effect. Rulesets apply to admins unless they're on the bypass list. | unverified (general knowledge). Verify in M0. |
+| A required status check matches a **check run name** (the job name) on the PR's head commit, from any workflow. **A job skipped by `if:` reports success** and satisfies the requirement, so required job names must be unique and never skipped. | unverified (general knowledge). Verify in M0 with the first PR. |
+| **Merge-method settings**: squash only (`allow_merge_commit=false`, `allow_rebase_merge=false`), `squash_merge_commit_title=PR_TITLE`, `squash_merge_commit_message=PR_BODY`, `delete_branch_on_merge=true`, set with `gh api -X PATCH repos/<owner>/<repo>`. | observed 2026-12-05 (read back through the API) |
 | A manual run (`workflow_dispatch`) only works for workflows whose file exists on the **default branch**. It can then be run against any branch. Tag- and push-triggered runs use the workflow file from the pushed commit. | official, checked 2026-12-05 (docs.github.com: "Triggering a workflow"); observed 2026-12-06 (the *Run workflow* button appeared once `release.yml` was on `main`) |
 | Events caused by **`GITHUB_TOKEN`** (e.g. a tag a workflow pushes with it) **start no new workflow runs**, except `workflow_dispatch` and `repository_dispatch`. | official, checked 2026-12-05; observed 2026-12-06 (a release tag created by CI started no run) |
+| `pull_request` runs for PRs **from forks** get a read-only `GITHUB_TOKEN` and no secrets. `pull_request_target` runs with the base repo's secrets and must never check out and run PR code. | well known (docs.github.com: "Events that trigger workflows") |
 | A `run:` step **without** `shell:` runs as `bash -e {0}`: **no `pipefail`**, so `a \| tee x` passes even when `a` fails. With `shell: bash` it's `bash --noprofile --norc -eo pipefail {0}`. | observed 2026-12-05 (run log) |
 | `shellcheck` is preinstalled on `ubuntu-latest`. It reads `x=patch` as running the `patch` command (SC2209), so quote such string values. | observed 2026-12-05 |
 | Pushing files under `.github/workflows/` with a `gh`/OAuth token needs the **`workflow` scope**. Fix: `gh auth refresh -s workflow`. | well known; observed working with the scope 2026-12-05 |
-| Release assets in a private repo need a GitHub login to download. | well known |
-| GitHub Pages for a **private** repo needs a paid plan. | unverified. Check if the project wants Pages. |
-| Collaborators on a **personal-account** private repo get write (push) access; finer roles need an organization. | unverified. Check when the first collaborator is invited. |
+| `GET /repos/{owner}/{repo}/releases/latest` returns the newest release that is **not a pre-release or draft**; `GET …/releases` lists all, pre-releases included. Unauthenticated API calls are limited to 60 per hour per IP address. | well known. Verify before building an update check on it. |
+| GitHub Pages is free for public repos (one site per repo). | well known |
 | Pinned action versions used by the release kit (checkout, upload-artifact, download-artifact) | pinned 2026-12-05; refreshed {{date}} in M0 |
 
 ---

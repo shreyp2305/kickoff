@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Version numbering (D-002, docs/ci-guide.md). CI (ci.yml, release.yml) and people use this one script,
+# Version numbering (D-002, docs/ci-guide.md). CI (pr.yml, release.yml) and people use this one script,
 # so nobody does version math by hand.
 #
 #   tools/release/version.sh current            highest release: the highest vX.Y.Z tag reachable from main ("0.0.0" if none)

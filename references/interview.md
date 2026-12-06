@@ -20,8 +20,9 @@ Listen for absolutes: "all", "every", "free", "anywhere", "instantly", "automati
 ## 3. Data, sources, and constraints
 - Where do its data or content come from: an official API, public data, the user's own files, a device, a paid service? Is that use allowed (terms, licensing, rate limits)? What happens when the source changes or disappears?
 - Money: one-time (hardware, domains) and monthly (hosting, APIs, subscriptions). What's the ceiling?
-- Legal and ethical limits: content rights, scraping, personal data, licences of key libraries (e.g. GPL inside a distributed app).
-- Privacy: what must never end up in the repo, builds, logs, or outbound requests?
+- Legal and ethical limits: content rights, scraping, personal data.
+- License: the repo is public, and without a LICENSE file nobody may legally reuse the code. Which license (MIT, Apache-2.0, GPL-3.0, …), and do the key dependencies' licenses allow it (e.g. a GPL library inside a distributed app makes the app GPL)? There's no default: explain the main options in a sentence each and recommend one for this project.
+- Privacy: what must never end up in the repo, builds, logs, or outbound requests? Everything committed is public from the first push.
 - Time: a weekend, a month, ongoing? Fixed dates (a season, an event, a deadline)?
 
 Research while asking. When a question depends on an outside fact (does this API exist, is it free, does it cover X, what does the device allow), look it up and come back with the answer and its status (official / observed / community / unverified), instead of asking the owner to guess. Real samples beat descriptions: fetch one response, count what's in it.
@@ -32,7 +33,7 @@ Write this up for the owner before any design, in plain language. Keep it short.
 **The promise.** One sentence the MVP can actually keep, with its conditions:
 "When the MVP is done, you can <do X> on <platform>, <conditions: where, when, with what>."
 
-**The gap.** Hold the promise against the goal in the owner's own words from §1. List what the goal includes that the MVP won't deliver, and why (legal, cost, technical, data not available). Quantify with real data where possible: pull a sample from the actual source and count. If the goal had an absolute, say exactly how far the promise falls short of it ("about 5 of the 14 games each week, not all of them").
+**The gap.** Hold the promise against the goal in the owner's own words from §1. List what the goal includes that the MVP won't deliver, and why (legal, cost, technical, data not available). Quantify with real data where possible: pull a sample from the actual source and count. If the goal had an absolute, say exactly how far the promise falls short of it ("about 5 of the 14 items each week, not all of them").
 
 **Already possible today.** What can the owner do right now without building anything: an existing app or service, a device they already own, a manual routine? What does building add on top of that? If the honest answer is "not much", say so plainly.
 

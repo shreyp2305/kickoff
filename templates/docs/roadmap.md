@@ -9,7 +9,7 @@ Milestones, status, and backlog. The design is in [architecture.md](architecture
 Each milestone is worked from a clean start, so this section has to be enough to pick up the work cold.
 
 - **Status ({{date}}): design done, M0 not started.**
-  - Foundation docs written: architecture, decisions, reference, roadmap, setup, ci-guide. Local repo with one commit on `main`; nothing on GitHub yet.
+  - Foundation docs and LICENSE ({{license}}) written. Local repo with one commit on `main`; nothing on GitHub yet.
   - {{Anything else true right now: accounts, devices, purchases, research still pending.}}
 - **Next action (M0):**
   1. Create the GitHub repo and push `main` (setup.md §3).
@@ -44,12 +44,14 @@ How each milestone is worked:
 
 Branch `m0-foundations`.
 
-- [ ] Create the {{private}} repo `{{owner}}/{{repo}}` and push `main` (its first commit holds the foundation docs). Branch `m0-foundations`.
+- [ ] Create the public repo `{{owner}}/{{repo}}` and push `main` (its first commit holds the foundation docs and the LICENSE). Branch `m0-foundations`.
 - [ ] Repo settings (D-001): squash merges only, squash title = PR title, squash message = PR description, delete branches after merge. Read them back (setup.md §3).
+- [ ] Ruleset on `main` (D-001): PRs only, required checks `check` and `pr-title`, no force pushes or deletion (setup.md §3). Read it back.
+- [ ] `README.md`: what it is, how to install or open it, how to build and run it, the license.
 - [ ] {{Skeleton: the stack's project layout (architecture §4), one real test, and the app shows its name, version, and build type from build-time values.}}
 - [ ] Build-type switch (D-002, architecture §{{Builds}}): {{how the version and dev/release get into a build}}. Local builds default to dev `0.0.0`.
 - [ ] Release kit (D-002): `tools/release/` and `.github/workflows/` from `{{absolute kit path}}`, following `{{absolute path of release-kit.md}}`. Stack steps filled in, actions pinned to current SHAs. `tools/release/test.sh` and shellcheck pass.
-- [ ] `ci.yml` green on the branch.
+- [ ] `ci.yml` green on the branch; the first PR shows `check` and `pr-title` as required checks.
 - [ ] First dev build: tag `v0.0.1` pushed by hand on `m0-foundations` (the *Run workflow* button only exists once `release.yml` is on `main`) → {{GitHub pre-release with the build / preview deploy}}.
 - [ ] Verify the outside facts M0 depends on (reference.md) and update their status.
 - [ ] Document the commands (CLAUDE.md "Commands", setup.md §4) and the stack rows of ci-guide.md.
@@ -59,6 +61,7 @@ Branch `m0-foundations`.
 - [ ] `v0.0.1` {{installs and starts / opens at the preview URL / installs with the package manager}} and shows "{{App name}} Dev 0.0.1".
 - [ ] `v0.0.2` {{installs over it / replaces it}}.
 - [ ] After the merge, CI publishes `v0.1.0` as a release, and it {{installs next to the dev build / is live in production / installs from the registry}}. *Run workflow → test* on `main` produces an artifact and publishes nothing.
+- [ ] The M0 PR stayed blocked until `check` and `pr-title` passed, and `gh api repos/{{owner}}/{{repo}}/rules/branches/main` lists the ruleset's rules (`deletion`, `non_fast_forward`, `pull_request`, `required_status_checks`).
 
 ---
 
@@ -93,11 +96,10 @@ Branch `m1-{{short-name}}`.
 
 ## Backlog (deferred; don't lose these)
 - {{Every idea from the design discussion that isn't in a milestone, with its reason or trigger.}}
-- **Before making the repo public:** a `README.md` (what it is, how to build and run it), and a review of every tracked file and the git history for anything that shouldn't be public (D-005).
 
 ---
 
 ## Completed
 | Milestone | Date | Tag | Notes |
 |---|---|---|---|
-| Design + foundation docs | {{date}} | — | architecture, decisions, reference, roadmap, setup, ci-guide |
+| Design + foundation docs | {{date}} | — | architecture, decisions, reference, roadmap, setup, ci-guide; LICENSE ({{license}}) |

@@ -10,7 +10,7 @@
    - [docs/decisions.md](docs/decisions.md): why things are the way they are. **Accepted decisions are settled.** Reopen one only with new information. A changed decision is rewritten or replaced, and superseded entries are deleted (git history keeps them).
    - [docs/reference.md](docs/reference.md): facts about {{the outside systems: APIs, services, devices, platforms}} and GitHub, each with a status. **Anything marked community or unverified must be checked before you rely on it.**
    - [docs/setup.md](docs/setup.md): environment, tools, secrets, development loops{{, checklists}}.
-   - [docs/ci-guide.md](docs/ci-guide.md): how versions and tags are chosen (`version.sh`) and what each action does. **Update it whenever `ci.yml`, `release.yml`, or `version.sh` change.**
+   - [docs/ci-guide.md](docs/ci-guide.md): how versions and tags are chosen (`version.sh`) and what each action does. **Update it whenever `ci.yml`, `pr.yml`, `release.yml`, or `version.sh` change.**
 3. Once the repo exists: `git status` and `git log --oneline -10`.
 
 ## End of every session, or whenever a task is done
@@ -22,13 +22,13 @@
 ## Rules that don't bend
 <!-- kickoff: Project-specific rules first, each pointing at its decision: legal or ethical limits, platform limits, privacy specifics, the scope promise. Then the standard rules below; change one only through a decision. Environment rules from the owner profile go last (for example "No development tools on Windows" when the targets include Windows). -->
 - {{Project rule}} (D-0xx).
-- **Nothing secret or identifying** in the repo, fixtures, build config, builds, or logs you commit: {{project examples: tokens, keys, IPs, device IDs, names, emails, addresses}}. Assume the repo may become public (D-005).
+- **Nothing secret or identifying** in the repo, fixtures, build config, builds, or logs you commit: {{project examples: tokens, keys, IPs, device IDs, names, emails, addresses}}. The repo is public (D-005).
 - **No telemetry.** The User-Agent is `{{AppId}}/<version>`, and personal information never goes into outbound requests (D-005).
 - **Build only the current milestone**, and keep the extension points: {{interfaces from architecture}}.
 - **Ask and push back.** The owner explicitly wants this. If a request conflicts with the docs or looks like a bad direction, say so with reasons before acting. When something is ambiguous, ask instead of guessing.
 - A milestone is **done only when its "Done when" list is checked on the target platform**, usually {{with the build CI produced: installed / deployed / run on the target}}. Say plainly what was and wasn't checked.
 - **Git (D-001, D-002, D-003):**
-  - One branch per milestone (`m0-foundations`, ...), with many small commits while working. Merged into `main` through a PR with CI green as a **squash merge**: one commit per milestone, with the PR title in Conventional Commits form. Delete the branch afterwards. Never commit straight to `main`.
+  - One branch per milestone (`m0-foundations`, ...), with many small commits while working. Merged into `main` through a PR with CI green (a ruleset enforces it) as a **squash merge**: one commit per milestone, with the PR title in Conventional Commits form. Delete the branch afterwards. Never commit straight to `main`.
   - Versions and tags follow **D-002**: one format `vX.Y.Z`. A tag on a milestone branch makes a dev build (pre-release); CI creates the release tag on `main` when a PR merges. Never tag `main` by hand. Patch numbers are one shared series, so take the next free one (`tools/release/version.sh`). From M1, dev builds normally come from *Run workflow → dev build*, where CI picks the number.
   - Small commits with Conventional Commits messages.
   - **Commit locally without asking** (D-003), and say what you committed. **Push, tag, open PRs, merge, start workflows, or change GitHub settings/keys/secrets only after the owner's explicit go-ahead, every time.**
@@ -38,7 +38,7 @@
 ## Environment (details in setup.md)
 - {{Where development runs, e.g. WSL2 (Ubuntu 24.04) on the Windows 11 dev laptop; what that means for testing on the target}}.
 - {{Tools verified installed, with the date}}.
-- GitHub owner: `{{owner}}`. Code repo: `{{owner}}/{{repo}}` ({{private|public}}).
+- GitHub owner: `{{owner}}`. Code repo: `{{owner}}/{{repo}}` (public, {{license}}).
 
 ## Stack
 {{One line: languages, frameworks, key libraries, build tool, CI (GitHub Actions: Linux tests on every push; builds for dev builds, merges, and Run workflow).}}

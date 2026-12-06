@@ -12,6 +12,8 @@
 
 **Users:** {{Who, how many, how technical. Accounts or not.}}
 
+**License:** {{license}} (D-0xx). The repo is public (D-005).
+
 **MVP = milestones M0–M{{n}} on {{platform}}:**
 - {{Capability}} (D-0xx).
 
@@ -52,7 +54,7 @@
 ├── CLAUDE.md
 ├── docs/                      # architecture, decisions, reference, roadmap, setup, ci-guide
 ├── tools/release/             # version.sh, test.sh (D-002)
-├── .github/workflows/         # ci.yml, release.yml
+├── .github/workflows/         # ci.yml, pr.yml, release.yml
 └── {{source folders}}
 ```
 
@@ -88,16 +90,17 @@
 
 ### 7.2 CI (GitHub Actions)
 How versions are chosen and what to expect from each action: [ci-guide.md](ci-guide.md).
-- **`ci.yml`** (D-004): `ubuntu-latest`, on every push (any branch) and every PR: `{{check command}}`, shellcheck, and the release-script tests. On PRs, also the PR-title check, which shows what merging would release.
+- **`ci.yml`** (D-004): `ubuntu-latest`, on every push (any branch) and every PR: `{{check command}}`, shellcheck, and the release-script tests. Job `check`, required by the ruleset on `main` (D-001).
+- **`pr.yml`** (D-002): on every PR event, the PR-title check, which shows what merging would release. Job `pr-title`, also required.
 - **`release.yml`** (D-002):
   1. **plan** (Linux): from the trigger, work out the version, build type, and whether to publish (`tools/release/version.sh plan`); run the tests again.
   2. **package** ({{runner}}): build with the version baked in, self-test the result the way a user gets it ({{how}}), SHA-256 checksums. Artifact kept 1 day (3 for test builds).
-  3. **publish** (Linux, not for test builds): create the tag if CI owns it, the GitHub release (pre-release for dev builds), then {{deploy / registry / version file, or nothing}}. A re-run finishes a half-done publish instead of failing.
+  3. **publish** (Linux, not for test builds): create the tag if CI owns it, the GitHub release (pre-release for dev builds), then {{deploy / registry publish, or nothing}}. A re-run finishes a half-done publish instead of failing.
 - Hygiene: third-party actions pinned to commit SHAs, minimal `permissions:`, untrusted PR text only through `env:`.
 - Secrets: {{none | list, with the milestone that adds each}}.
 
 ### 7.3 Updates
-{{How users learn about and get a new version: reload the page, an update prompt, the package manager.}}
+{{How users learn about and get a new version: reload the page, the package manager, or an update prompt that asks GitHub's releases API (reference.md, GitHub).}}
 
 ---
 

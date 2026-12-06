@@ -1,5 +1,6 @@
-# Tests on every push and the PR-title check on every PR (D-002, D-004; docs/ci-guide.md).
-# Green checks before a merge are a convention where GitHub can't enforce them (Free private repos, D-001).
+# Tests on every push and every PR (D-004; docs/ci-guide.md). The job name "check" is a required status check in the
+# ruleset on main (D-001), so keep it unique across workflows and never skip it with `if:`: a skipped job reports
+# success and would satisfy the requirement.
 #
 # Lines marked "STACK:" are filled in for the project's stack when the release kit is installed (M0).
 name: ci
@@ -7,8 +8,8 @@ name: ci
 on:
   push:
     branches: ["**"] # branches only; tag pushes go to release.yml
-  pull_request:
-    types: [opened, edited, synchronize, reopened]
+  pull_request: # also tests the merge result, and PRs from forks (which start no push run here)
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -25,7 +26,6 @@ concurrency:
 
 jobs:
   check:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,18 +44,3 @@ jobs:
         run: shellcheck --severity=warning tools/*/*.sh # preinstalled on ubuntu-latest
       - name: Test the release scripts
         run: tools/release/test.sh
-
-  pr-title:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # all tags and origin/main, for the version numbers
-          persist-credentials: false
-      - name: Check the PR title and show what merging releases
-        env: # through env, never ${{ }} inside run: PR text is untrusted input
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: tools/release/version.sh check-pr

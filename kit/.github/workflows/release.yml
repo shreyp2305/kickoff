@@ -84,7 +84,7 @@ jobs:
       #     env: { DEPLOY_TOKEN: "${{ secrets.DEPLOY_TOKEN }}" }
       #     run: '[[ -n "$DEPLOY_TOKEN" ]] || { echo "::error::Secret DEPLOY_TOKEN is missing (setup.md)"; exit 1; }'
       # STACK: set up the toolchain exactly as in ci.yml, each step with `if: steps.plan.outputs.kind != 'none'`.
-      - name: Build and test # again, because green checks before a merge are only a convention (D-001)
+      - name: Build and test # again: dev builds from a tag push or the button never pass through a PR (D-001)
         if: steps.plan.outputs.kind != 'none'
         # STACK: the same "check everything" command as ci.yml.
         run: |
@@ -132,7 +132,7 @@ jobs:
           name: build
           path: out/
           if-no-files-found: error
-          retention-days: ${{ needs.plan.outputs.kind == 'test' && 3 || 1 }} # artifact storage is limited (reference.md)
+          retention-days: ${{ needs.plan.outputs.kind == 'test' && 3 || 1 }} # temporary by design; releases hold the files (D-004)
 
   publish:
     needs: [plan, package]
@@ -180,5 +180,5 @@ jobs:
       # STACK (optional): anything beyond the GitHub release, after it, so a failure here can be re-run:
       #   web app      → deploy: dev → preview URL, release → production (docs/ci-guide.md has the URLs)
       #   CLI/library  → registry publish for releases (dev builds stay GitHub pre-releases)
-      #   desktop app  → the public version file for the update prompt (tools/release/update-manifest.sh)
+      #   desktop app  → usually nothing: installed apps find new versions through GitHub's releases API
       # Every step here must be safe to re-run (a re-run of a failed publish repeats it).
